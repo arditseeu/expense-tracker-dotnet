@@ -1,0 +1,53 @@
+﻿@model List<ExpenseTracker.Models.Expense>
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col">
+            <h2>My Expenses</h2>
+        </div>
+        <div class="col text-end">
+            <a asp-action="Create" class="btn btn-primary">Add New Expense</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No expenses found. Click "Add New Expense" to get started!
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var expense in Model)
+                {
+                    var categories = ViewBag.AllCategories as List<ExpenseTracker.Models.Category>;
+                    var category = categories?.FirstOrDefault(c => c.CategoryId == expense.CategoryId);
+
+                    <tr>
+                        <td>@expense.ExpenseDate.ToString("MM/dd/yyyy")</td>
+                        <td>@(category?.CategoryName ?? "Unknown")</td>
+                        <td>$@expense.Amount.ToString("N2")</td>
+                        <td>@(expense.Description ?? "-")</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@expense.ExpenseId" class="btn btn-sm btn-warning">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@expense.ExpenseId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this expense?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

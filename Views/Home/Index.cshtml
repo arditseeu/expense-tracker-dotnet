@@ -1,0 +1,188 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Dashboard - @DateTime.Now.ToString("MMMM yyyy")</h2>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Total Spent This Month</h5>
+                    <h2>$@ViewBag.TotalSpent.ToString("N2")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Total Transactions</h5>
+                    <h2>@ViewBag.TotalTransactions</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Budget Remaining</h5>
+                    <h2>$@ViewBag.BudgetRemaining.ToString("N2")</h2>
+                    @if (ViewBag.TotalBudget > 0)
+                    {
+                        <small>Budget: $@ViewBag.TotalBudget.ToString("N2")</small>
+                    }
+                    else
+                    {
+                        <small>No budget set</small>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expenses by Category Chart -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Expenses by Category</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.ChartData != null && ViewBag.ChartData.Count > 0)
+                    {
+                        <canvas id="expenseChart" width="400" height="400"></canvas>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No expenses this month</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Category Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.ChartData != null && ViewBag.ChartData.Count > 0)
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in ViewBag.ChartData)
+                                {
+                                    <tr>
+                                        <td>@item.CategoryName</td>
+                                        <td class="text-end">$@item.Amount.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No data available</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Transactions</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.RecentExpenses != null && ViewBag.RecentExpenses.Count > 0)
+                    {
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var expense in ViewBag.RecentExpenses)
+                                {
+                                    var categories = ViewBag.AllCategories as List<ExpenseTracker.Models.Category>;
+                                    var category = categories?.FirstOrDefault(c => c.CategoryId == expense.CategoryId);
+
+                                    <tr>
+                                        <td>@expense.ExpenseDate.ToString("MM/dd/yyyy")</td>
+                                        <td>@(category?.CategoryName ?? "Unknown")</td>
+                                        <td>@(expense.Description ?? "-")</td>
+                                        <td class="text-end">$@expense.Amount.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div class="text-center mt-3">
+                            <a asp-controller="Expenses" asp-action="Index" class="btn btn-primary">View All Expenses</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent transactions</p>
+                        <a asp-controller="Expenses" asp-action="Create" class="btn btn-success">Add Your First Expense</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script>
+        var chartData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartData));
+
+        if (chartData && chartData.length > 0) {
+            var ctx = document.getElementById('expenseChart');
+
+            var labels = chartData.map(function(item) { return item.CategoryName; });
+            var amounts = chartData.map(function(item) { return item.Amount; });
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: amounts,
+                        backgroundColor: [
+                            '#FF6384',
+                            '#36A2EB',
+                            '#FFCE56',
+                            '#4BC0C0',
+                            '#9966FF',
+                            '#FF9F40',
+                            '#E7E9ED',
+                            '#4BC0C0'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,25 @@
+## Ignore Visual Studio files
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+## Ignore build results
+[Dd]ebug/
+[Rr]elease/
+
+## Ignore NuGet packages
+packages/
+*.nupkg
+
+## Ignore database files
+*.mdf
+*.ldf
+
+## Ignore migrations (optional)
+Migrations/
+
+## Ignore OS files
+.DS_Store
+Thumbs.db
